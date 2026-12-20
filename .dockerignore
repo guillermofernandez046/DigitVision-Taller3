@@ -1,0 +1,7 @@
+*
+!app/
+!app/*.py
+!release/
+!release/model.pkl
+!release/manifest.json
+!requirements-serving.lock

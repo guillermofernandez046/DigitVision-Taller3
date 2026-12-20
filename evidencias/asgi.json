@@ -1,0 +1,56 @@
+{
+  "mode": "asgi",
+  "url": "in-process",
+  "python_client": "3.12.2",
+  "health": {
+    "status": "ok",
+    "model_version": "1"
+  },
+  "prediction": {
+    "predicted_digit": 7,
+    "model_version": "1"
+  },
+  "invalid": 422,
+  "benchmark": [
+    {
+      "n": 12,
+      "workers": 1,
+      "errors": 0,
+      "mean_ms": 1.41,
+      "min_ms": 1.28,
+      "max_ms": 1.84,
+      "p95_ms": 1.84,
+      "req_s": 703.69
+    },
+    {
+      "n": 12,
+      "workers": 4,
+      "errors": 0,
+      "mean_ms": 5.14,
+      "min_ms": 4.77,
+      "max_ms": 5.62,
+      "p95_ms": 5.62,
+      "req_s": 753.83
+    },
+    {
+      "n": 30,
+      "workers": 5,
+      "errors": 0,
+      "mean_ms": 6.29,
+      "min_ms": 2.14,
+      "max_ms": 8.36,
+      "p95_ms": 8.24,
+      "req_s": 765.57
+    },
+    {
+      "n": 50,
+      "workers": 10,
+      "errors": 0,
+      "mean_ms": 12.7,
+      "min_ms": 5.61,
+      "max_ms": 19.85,
+      "p95_ms": 15.83,
+      "req_s": 754.53
+    }
+  ]
+}

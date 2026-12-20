@@ -1,0 +1,56 @@
+{
+  "mode": "docker",
+  "url": "http://127.0.0.1:8003",
+  "python_client": "3.12.2",
+  "health": {
+    "status": "ok",
+    "model_version": "1"
+  },
+  "prediction": {
+    "predicted_digit": 7,
+    "model_version": "1"
+  },
+  "invalid": 422,
+  "benchmark": [
+    {
+      "n": 12,
+      "workers": 1,
+      "errors": 0,
+      "mean_ms": 2.21,
+      "min_ms": 1.94,
+      "max_ms": 2.73,
+      "p95_ms": 2.73,
+      "req_s": 447.01
+    },
+    {
+      "n": 12,
+      "workers": 4,
+      "errors": 0,
+      "mean_ms": 5.56,
+      "min_ms": 2.86,
+      "max_ms": 8.1,
+      "p95_ms": 8.1,
+      "req_s": 648.77
+    },
+    {
+      "n": 30,
+      "workers": 5,
+      "errors": 0,
+      "mean_ms": 6.29,
+      "min_ms": 2.73,
+      "max_ms": 11.52,
+      "p95_ms": 10.13,
+      "req_s": 741.21
+    },
+    {
+      "n": 50,
+      "workers": 10,
+      "errors": 0,
+      "mean_ms": 13.21,
+      "min_ms": 4.89,
+      "max_ms": 24.55,
+      "p95_ms": 20.73,
+      "req_s": 702.0
+    }
+  ]
+}

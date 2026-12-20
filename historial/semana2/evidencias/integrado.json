@@ -1,0 +1,11 @@
+{
+  "health": {
+    "status": "ok",
+    "model_version": "1"
+  },
+  "result": {
+    "predicted_digit": 7,
+    "model_version": "1"
+  },
+  "invalid": 422
+}

@@ -1,0 +1,56 @@
+{
+  "mode": "local",
+  "url": "http://127.0.0.1:57836",
+  "python_client": "3.12.2",
+  "health": {
+    "status": "ok",
+    "model_version": "1"
+  },
+  "prediction": {
+    "predicted_digit": 7,
+    "model_version": "1"
+  },
+  "invalid": 422,
+  "benchmark": [
+    {
+      "n": 12,
+      "workers": 1,
+      "errors": 0,
+      "mean_ms": 2.29,
+      "min_ms": 1.75,
+      "max_ms": 3.64,
+      "p95_ms": 3.64,
+      "req_s": 431.71
+    },
+    {
+      "n": 12,
+      "workers": 4,
+      "errors": 0,
+      "mean_ms": 4.95,
+      "min_ms": 3.88,
+      "max_ms": 6.48,
+      "p95_ms": 6.48,
+      "req_s": 775.12
+    },
+    {
+      "n": 30,
+      "workers": 5,
+      "errors": 0,
+      "mean_ms": 4.92,
+      "min_ms": 3.14,
+      "max_ms": 7.76,
+      "p95_ms": 6.92,
+      "req_s": 962.55
+    },
+    {
+      "n": 50,
+      "workers": 10,
+      "errors": 0,
+      "mean_ms": 10.15,
+      "min_ms": 4.63,
+      "max_ms": 16.52,
+      "p95_ms": 14.41,
+      "req_s": 951.27
+    }
+  ]
+}

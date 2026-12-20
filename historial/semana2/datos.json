@@ -1,0 +1,10 @@
+{
+  "source": "sklearn.datasets.load_digits",
+  "version": "1.2.2",
+  "doi": "10.24432/C50P49",
+  "rows": 1797,
+  "sha256": "592cc047d0a1cc7fdef9fd724514209dcb45a80aa147dc3ab375e3e1a9a380f4",
+  "training_commit": "347b14f1bdc52a7532728cab4fe1f36af7adf6e0",
+  "archive_sha256": "dd3bc806fd21c742f95252ad70438c9cb5d15d92f607dbf15def68d7e6c9025a",
+  "model_sha256": "17279d1fbb303add5f5e1967c50fb0d008e110856c61161e2f556a32692033df"
+}

@@ -1,0 +1,5 @@
+-r ../requirements.txt
+-r requirements-serving.lock
+pytest==7.4.4
+httpx==0.27.0
+ipywidgets==8.1.5

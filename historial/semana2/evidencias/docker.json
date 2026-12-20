@@ -1,0 +1,12 @@
+{
+  "url": "http://127.0.0.1:8004",
+  "health": {
+    "status": "ok",
+    "model_version": "1"
+  },
+  "predict": {
+    "predicted_digit": 7,
+    "model_version": "1"
+  },
+  "invalid": 422
+}

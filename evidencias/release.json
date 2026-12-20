@@ -1,0 +1,9 @@
+{
+  "registry": "models:/DigitVision/1",
+  "run_id": "566b4d536513463196ab34aae10e2396",
+  "training_commit": "347b14f1bdc52a7532728cab4fe1f36af7adf6e0",
+  "code_commit": "4dbf153cd446ad7d5da5a36fea4ffef15ea3a839",
+  "model_sha256": "17279d1fbb303add5f5e1967c50fb0d008e110856c61161e2f556a32692033df",
+  "model_version": "1",
+  "bundle_sha256": "fb405343043140e1bc5c8f3009f43747f72e9589c78eece197bbb70a0ff226d8"
+}

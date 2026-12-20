@@ -1,0 +1,29 @@
+import json
+from pathlib import Path
+
+import pytest
+from fastapi.testclient import TestClient
+from app.main import app
+
+sample = json.loads(Path('../exports/input_example.json').read_text())
+
+
+@pytest.fixture(scope='module')
+def client():
+    with TestClient(app) as c:
+        yield c
+
+
+def test_example(client):
+    health = client.get('/health')
+    assert health.status_code == 200 and health.json()['status'] == 'ok'
+    response = client.post('/predict', json=sample)
+    assert response.status_code == 200
+    assert response.json() == {'predicted_digit': 7, 'model_version': health.json()['model_version']}
+
+
+@pytest.mark.parametrize('body', [{}, {**sample,'extra':1}, *[
+    {'pixels': p} for p in [[0]*63,[0]*65,[[0]*8]*8]+[[x]+[0]*63 for x in (-1,17,True,1.5,'1')]
+]])
+def test_invalid(client, body):
+    assert client.post('/predict', json=body).status_code == 422
