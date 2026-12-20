@@ -5,3 +5,5 @@
 !release/model.pkl
 !release/manifest.json
 !requirements-serving.lock
+!app/web/
+!app/web/**

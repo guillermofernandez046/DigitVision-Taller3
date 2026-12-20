@@ -2,7 +2,7 @@
 
 Guillermo Fernández · MMIA 6024 · Talleres 1 a 3
 
-A partir de 64 intensidades de una imagen de 8 × 8, el servicio predice un dígito de 0 a 9. La versión 1 de SVM_Standard alcanzó 98,61 % de exactitud y F1 macro de 0,9861 en prueba. Se completaron 22 pruebas locales. La publicación en la nube queda pendiente.
+A partir de 64 intensidades de una imagen de 8 × 8, el servicio predice un dígito de 0 a 9. La versión 1 de SVM_Standard alcanzó 98,61 % de exactitud y F1 macro de 0,9861 en prueba. Se completaron 22 pruebas locales. El primer despliegue privado en Cloud Run se completó con el commit 7198dda.
 
 ![Muestras de dígitos](historial/evidence/muestras.png)
 
@@ -11,6 +11,17 @@ A partir de 64 intensidades de una imagen de 8 × 8, el servicio predice un díg
 | 1 · Experimentación | [Entrenamiento y MLflow](historial/DigitVision.ipynb) | [Comparación de nueve candidatos](historial/exports/model_comparison.csv) y [matriz de confusión](historial/evidence/matriz_prueba.png) |
 | 2 · Servicio | [Registro y API](historial/semana2/DigitVision_Semana2_MLOps.ipynb) y [dashboard](historial/semana2/DigitVision_Dashboard.ipynb) | [Datos](historial/semana2/datos.json), [pruebas](historial/semana2/evidencias/) y [ficha](MODEL_CARD.md) |
 | 3 · Automatización | [Empaquetado y carga](DigitVision_Semana3_MLOps.ipynb) | [Manifiesto](docs/manifest.json), [SHA-256 y run](evidencias/release.json), [pytest](evidencias/pytest.txt), [CI](.github/workflows/ci.yml) y [CD](.github/workflows/deploy.yml) |
+
+## Laboratorio de escritura
+
+Con el servicio local iniciado, abre [el panel](http://127.0.0.1:8003/) o entra en la ruta raíz de la vista previa autenticada de Cloud Run. Swagger sigue disponible en `/docs`.
+
+1. Pulsa **Reconocer** para enviar el ejemplo original del 7 a `POST /predict`.
+2. Elige un dígito y alterna las variantes A, B y C. Son las primeras tres muestras de cada clase de `sklearn.datasets.load_digits`, como en el Taller 2.
+3. Pulsa **Limpiar**, dibuja con el ratón o el dedo y ajusta la intensidad entre 0 y 16. Con teclado, usa Tab y la barra espaciadora. Al editar se descarta la etiqueta esperada.
+4. Compara la predicción con la etiqueta cuando esté disponible. El tiempo de respuesta incluye la comunicación entre el navegador y la API.
+
+El panel consulta el estado en `GET /health` y muestra la versión que devuelve la API. No requiere Jupyter. Para desplegarlo, ejecuta el flujo de CD después de publicar los archivos web en GitHub.
 
 ## Cómo evaluar el proyecto
 

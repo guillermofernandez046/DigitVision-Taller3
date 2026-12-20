@@ -27,3 +27,20 @@ def test_example(client):
 ]])
 def test_invalid(client, body):
     assert client.post('/predict', json=body).status_code == 422
+
+
+def test_dashboard(client):
+    page = client.get('/')
+    assert page.status_code == 200
+    assert 'Laboratorio de escritura' in page.text
+    for asset in ('style.css', 'dashboard.js'):
+        assert '/assets/' + asset in page.text
+        assert client.get('/assets/' + asset).status_code == 200
+    data = client.get('/assets/examples.json').json()
+    assert data['original'] == sample['pixels']
+    assert len(data['digits']) == 10
+    for variants in data['digits']:
+        assert len(variants) == 3
+        for pixels in variants:
+            assert len(pixels) == 64
+            assert all(type(x) is int and 0 <= x <= 16 for x in pixels)

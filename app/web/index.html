@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DigitVision · Laboratorio de escritura</title>
+<link rel="stylesheet" href="/assets/style.css">
+<script defer src="/assets/dashboard.js"></script>
+<header><nav><strong><svg viewBox="0 0 30 30" aria-hidden="true"><path fill="currentColor" d="M0 0h9v9H0zm11 0h9v9h-9zm11 0h8v9h-8zM11 11h9v8h-9zM0 21h9v9H0z"/></svg>DigitVision</strong><span id="health" role="status">Conectando…</span><a href="/docs">Swagger ↗</a></nav></header>
+<main>
+<h1>Laboratorio de escritura</h1>
+<p>Prueba el ejemplo del 7 o pulsa Limpiar para dibujar tu propio dígito.</p>
+<div class="layout">
+<section>
+<div class="row"><h2>Lienzo de 8 × 8</h2><button id="clear">Limpiar</button></div>
+<div id="grid" role="group" aria-label="Dibujo de 64 píxeles"></div>
+<div class="row"><label for="ink">Intensidad</label><input type="range" id="ink" min="0" max="16" value="16"><output id="level" for="ink">16</output></div>
+<p class="small">Arrastra para pintar. Empieza sobre un píxel del mismo tono para borrar.</p>
+<button id="run" disabled>Reconocer →</button>
+</section>
+<div class="stack">
+<section class="result">
+<div class="row"><h2>Predicción</h2><span id="source">Ejemplo original</span></div>
+<div aria-live="polite"><div id="answer">–</div><div id="message">Pulsa Reconocer para consultar el modelo.</div></div>
+<div class="stats"><div>Etiqueta esperada<b id="expected">7</b></div><div>Versión del modelo<b id="version">–</b></div><div>Respuesta<b id="time">–</b></div></div>
+</section>
+<section>
+<div class="row"><h2>Muestras</h2><button id="original" disabled>Restaurar el 7</button></div>
+<p>Elige un dígito y compara tres escrituras distintas.</p>
+<div id="digits" aria-label="Dígitos"></div>
+<div class="variants">Variante <div id="variants"></div></div>
+<small>30 muestras de scikit-learn · load_digits</small>
+</section>
+</div></div>
+<footer>DigitVision · Taller 3 de MLOps <a href="/redoc">Referencia de la API ↗</a></footer>
+</main></html>

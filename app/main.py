@@ -7,8 +7,11 @@ from typing import Annotated
 import joblib
 import pandas as pd
 from fastapi import FastAPI
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field
 
+WEB = Path(__file__).resolve().parent / "web"
 Pixel = Annotated[int, Field(strict=True, ge=0, le=16)]
 
 
@@ -47,3 +50,11 @@ def predict(image: Image):
     frame = pd.DataFrame([image.pixels], columns=app.state.info['columns'])
     return Prediction(predicted_digit=int(app.state.model.predict(frame)[0]),
                       model_version=app.state.info['model_version'])
+
+
+@app.get('/', include_in_schema=False)
+def dashboard():
+    return FileResponse(WEB / 'index.html', headers={'Cache-Control': 'no-cache'})
+
+
+app.mount('/assets', StaticFiles(directory=WEB), name='assets')
