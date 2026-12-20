@@ -1,7 +1,7 @@
 {
   "mode": "asgi",
   "url": "in-process",
-  "python_client": "3.12.2",
+  "python_client": "3.11.18",
   "health": {
     "status": "ok",
     "model_version": "1"
@@ -16,41 +16,41 @@
       "n": 12,
       "workers": 1,
       "errors": 0,
-      "mean_ms": 1.41,
-      "min_ms": 1.28,
-      "max_ms": 1.84,
-      "p95_ms": 1.84,
-      "req_s": 703.69
+      "mean_ms": 1.37,
+      "min_ms": 1.21,
+      "max_ms": 1.66,
+      "p95_ms": 1.66,
+      "req_s": 726.23
     },
     {
       "n": 12,
       "workers": 4,
       "errors": 0,
-      "mean_ms": 5.14,
-      "min_ms": 4.77,
-      "max_ms": 5.62,
-      "p95_ms": 5.62,
-      "req_s": 753.83
+      "mean_ms": 4.92,
+      "min_ms": 4.63,
+      "max_ms": 5.4,
+      "p95_ms": 5.4,
+      "req_s": 784.75
     },
     {
       "n": 30,
       "workers": 5,
       "errors": 0,
-      "mean_ms": 6.29,
-      "min_ms": 2.14,
-      "max_ms": 8.36,
-      "p95_ms": 8.24,
-      "req_s": 765.57
+      "mean_ms": 5.75,
+      "min_ms": 5.01,
+      "max_ms": 6.35,
+      "p95_ms": 6.3,
+      "req_s": 855.02
     },
     {
       "n": 50,
       "workers": 10,
       "errors": 0,
-      "mean_ms": 12.7,
-      "min_ms": 5.61,
-      "max_ms": 19.85,
-      "p95_ms": 15.83,
-      "req_s": 754.53
+      "mean_ms": 15.11,
+      "min_ms": 8.04,
+      "max_ms": 29.26,
+      "p95_ms": 28.64,
+      "req_s": 636.63
     }
   ]
 }
