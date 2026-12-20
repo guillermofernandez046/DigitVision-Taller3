@@ -20,7 +20,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - uses: google-github-actions/auth@v2
+      - uses: google-github-actions/auth@v3
         with:
           workload_identity_provider: ${{ vars.WIF_PROVIDER }}
           service_account: ${{ vars.DEPLOY_SA }}
@@ -35,6 +35,7 @@ jobs:
           python scripts/release.py
           python -m pytest -v --junitxml=evidencias/tests.xml
       - name: Publicar y desplegar
+        id: publicar
         run: |
           HOST="$REGION-docker.pkg.dev"
           IMAGE="$HOST/$PROJECT/mlops/digitvision:$GITHUB_SHA-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
@@ -44,11 +45,26 @@ jobs:
           REF=$(docker inspect --format='{{index .RepoDigests 0}}' "$IMAGE")
           [[ "$REF" == *@sha256:* ]]
           echo "$REF" > evidencias/imagen.txt
-          gcloud run deploy digitvision --project="$PROJECT" --region="$REGION" --image="$REF" --service-account="$RUNTIME" --port=8000 --min-instances=0 --max-instances=3 --concurrency=8 --memory=1Gi --no-allow-unauthenticated --quiet
+          gcloud run deploy digitvision --project="$PROJECT" --region="$REGION" --image="$REF" --service-account="$RUNTIME" --port=8000 --min-instances=0 --max-instances=3 --concurrency=8 --memory=1Gi --quiet
           gcloud run services describe digitvision --project="$PROJECT" --region="$REGION" --format='value(status.latestReadyRevisionName)' > evidencias/revision.txt
           URL=$(gcloud run services describe digitvision --project="$PROJECT" --region="$REGION" --format='value(status.url)')
-          export ID_TOKEN=$(gcloud auth print-identity-token --impersonate-service-account="$DEPLOY" --audiences="$URL")
-          python -m scripts.check cloud "$URL"
+          echo "url=$URL" >> "$GITHUB_OUTPUT"
+      - name: Obtener token para Cloud Run mediante federación
+        id: identidad
+        uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: ${{ vars.WIF_PROVIDER }}
+          service_account: ${{ vars.DEPLOY_SA }}
+          token_format: id_token
+          id_token_audience: ${{ steps.publicar.outputs.url }}
+          id_token_include_email: true
+          create_credentials_file: false
+          export_environment_variables: false
+      - name: Comprobar acceso privado e inferencia
+        env:
+          URL: ${{ steps.publicar.outputs.url }}
+          ID_TOKEN: ${{ steps.identidad.outputs.id_token }}
+        run: python -m scripts.check cloud "$URL"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
