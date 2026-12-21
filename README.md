@@ -2,7 +2,21 @@
 
 Guillermo Fernández · MMIA 6024 · Talleres 1 a 3
 
-A partir de 64 intensidades de una imagen de 8 × 8, el servicio predice un dígito de 0 a 9. La versión 1 de SVM_Standard alcanzó 98,61 % de exactitud y F1 macro de 0,9861 en prueba. Se completaron 22 pruebas locales. El primer despliegue privado en Cloud Run se completó con el commit 7198dda.
+**[Abrir el dashboard de DigitVision](https://digitvision-1038859435617.us-central1.run.app/)** · [Swagger](https://digitvision-1038859435617.us-central1.run.app/docs) · [Estado del servicio](https://digitvision-1038859435617.us-central1.run.app/health) · [GitHub Actions](https://github.com/guillermofernandez046/DigitVision-Taller3/actions)
+
+## Prueba para el docente
+
+1. Abre el dashboard desde el navegador e inicia sesión con la **cuenta de Google autorizada**. No necesitas instalar software ni crear un proyecto en Google Cloud.
+2. Pulsa **Restaurar el 7** y luego **Reconocer**. Para el ejemplo de referencia se espera el dígito **7** y la versión **1** del modelo.
+3. Cambia de dígito, prueba las variantes A, B y C o pulsa **Limpiar** para dibujar. El panel muestra el tiempo de respuesta y compara la predicción con la etiqueta de las muestras.
+
+Si se abre otra cuenta, [cambia de sesión en IAP](https://digitvision-1038859435617.us-central1.run.app/?gcp-iap-mode=CLEAR_LOGIN_COOKIE) o usa una ventana privada. Si el acceso sigue denegado, confirma por privado con el autor el correo autorizado. El acceso con una cuenta externa de prueba se verificó tras configurar IAP.
+
+En Swagger, ejecuta `GET /health` para comprobar el estado y la versión. En `POST /predict`, usa el campo `original` de [las muestras](app/web/examples.json) como valor de `pixels`. El servicio espera 64 enteros de 0 a 16 en orden por filas. Enviar `{"pixels":[1,2,3]}` debe devolver HTTP 422.
+
+## Modelo y trazabilidad
+
+DigitVision clasifica imágenes de 8 × 8 píxeles en diez clases. El modelo SVM_Standard, versión 1 en MLflow, acertó 355 de 360 imágenes del conjunto de prueba (98,61 % de exactitud y F1 macro de 0,9861). Un trazo libre puede producir un resultado diferente según su posición y grosor.
 
 ![Muestras de dígitos](historial/evidence/muestras.png)
 
@@ -12,20 +26,9 @@ A partir de 64 intensidades de una imagen de 8 × 8, el servicio predice un díg
 | 2 · Servicio | [Registro y API](historial/semana2/DigitVision_Semana2_MLOps.ipynb) y [dashboard](historial/semana2/DigitVision_Dashboard.ipynb) | [Datos](historial/semana2/datos.json), [pruebas](historial/semana2/evidencias/) y [ficha](MODEL_CARD.md) |
 | 3 · Automatización | [Empaquetado y carga](DigitVision_Semana3_MLOps.ipynb) | [Manifiesto](docs/manifest.json), [SHA-256 y run](evidencias/release.json), [pytest](evidencias/pytest.txt), [CI](.github/workflows/ci.yml) y [CD](.github/workflows/deploy.yml) |
 
-## Laboratorio de escritura
+## Ejecución local
 
-Con el servicio local iniciado, abre [el panel](http://127.0.0.1:8003/) o entra en la ruta raíz de la vista previa autenticada de Cloud Run. Swagger sigue disponible en `/docs`.
-
-1. Pulsa **Reconocer** para enviar el ejemplo original del 7 a `POST /predict`.
-2. Elige un dígito y alterna las variantes A, B y C. Son las primeras tres muestras de cada clase de `sklearn.datasets.load_digits`, como en el Taller 2.
-3. Pulsa **Limpiar**, dibuja con el ratón o el dedo y ajusta la intensidad entre 0 y 16. Con teclado, usa Tab y la barra espaciadora. Al editar se descarta la etiqueta esperada.
-4. Compara la predicción con la etiqueta cuando esté disponible. El tiempo de respuesta incluye la comunicación entre el navegador y la API.
-
-El panel consulta el estado en `GET /health` y muestra la versión que devuelve la API. No requiere Jupyter. Para desplegarlo, ejecuta el flujo de CD después de publicar los archivos web en GitHub.
-
-## Cómo evaluar el proyecto
-
-Para revisar los resultados basta con abrir los notebooks. Para reproducir los [talleres anteriores](historial/README.md) utiliza sus entornos por separado. Desde la raíz del repositorio, con Python 3.11 propuesto para CI, el contrato se prueba sin descargar el modelo.
+Para revisar los resultados basta con abrir los notebooks. Para reproducir los [talleres anteriores](historial/README.md) utiliza sus entornos por separado. Desde la raíz del repositorio, con Python 3.11, el contrato se prueba sin descargar el modelo.
 
 ```bash
 python3.11 -m venv .venv
@@ -34,12 +37,9 @@ python -m pip install -r requirements-test.txt
 python -m pytest tests/test_schema.py -v
 ```
 
-Para evaluar la API completa, coloca el ZIP privado de origen autorizado en la raíz. En el Mac del autor se encuentra en la carpeta hermana DigitVision. Comprueba el SHA contra la referencia aprobada antes de cargar el modelo.
+Para evaluar la API completa, coloca el paquete privado autorizado en la raíz como `release-bundle.zip`. El acceso web permite evaluar el modelo sin descargar el paquete. Comprueba el SHA contra la referencia aprobada antes de cargar el modelo.
 
 ```bash
-# Solo en el Mac original
-cp ../DigitVision/release-bundle.zip .
-# Para cualquier copia autorizada
 python scripts/release.py fb405343043140e1bc5c8f3009f43747f72e9589c78eece197bbb70a0ff226d8 .
 python -m pytest tests -q
 python -m scripts.check asgi
@@ -47,21 +47,23 @@ python -m scripts.check
 bash scripts/docker_local.sh
 ```
 
-Las ejecuciones actualizan los JSON de evidencias. El servicio temporal se detiene al finalizar. Para probar manualmente usa `python -m uvicorn app.main:app --port 8003` y abre [Swagger](http://127.0.0.1:8003/docs). GET /health devuelve estado y versión. POST /predict recibe pixels con 64 enteros de 0 a 16. El ejemplo devuelve 7 y un objeto vacío produce HTTP 422.
+Los scripts regeneran las evidencias locales y detienen el servidor temporal. Con el puerto 8003 libre, ejecuta `python -m uvicorn app.main:app --host 127.0.0.1 --port 8003` y abre el [panel local](http://127.0.0.1:8003/). Detén el servidor con Ctrl+C.
 
-## Rendimiento observado
+## Resultados del despliegue
 
-Cada modalidad procesó 104 solicitudes sin errores. La tabla muestra solicitudes por segundo. El notebook incluye también latencia media y percentil 95.
+El primer despliegue verificó el rechazo del acceso anónimo (403), salud `ok`, predicción 7, versión 1 y rechazo de una entrada inválida (422). El segundo incorporó el dashboard en la revisión `digitvision-00002-6m8`. Después se habilitó el inicio de sesión mediante Google e IAP.
 
-| Trabajadores | Solicitudes | [En memoria](evidencias/asgi.json) | [HTTP](evidencias/local.json) | [Docker](evidencias/docker.json) |
-|---:|---:|---:|---:|---:|
-| 1 | 12 | 703,69 | 431,71 | 447,01 |
-| 4 | 12 | 753,83 | 775,12 | 648,77 |
-| 5 | 30 | 765,57 | 962,55 | 741,21 |
-| 10 | 50 | 754,53 | 951,27 | 702,00 |
+[Historial y digest de la imagen](docs/publicacion.md) · [Arquitectura, permisos, costos y recuperación](docs/operacion.md) · [Pruebas locales previas al panel](evidencias/pytest.txt)
 
-El mayor rendimiento observado en los tres modos ocurrió con cinco trabajadores. En Docker, pasar a diez elevó la latencia media de 6,29 a 13,21 ms. Son mediciones locales exploratorias.
+### Latencia media por solicitud en milisegundos
 
-## Operación y entrega
+| Concurrencia | Solicitudes por entorno | [ASGI](evidencias/asgi.json) | [HTTP local](evidencias/local.json) | [Docker](evidencias/docker.json) | [Cloud Run · CD 1](evidencias/cloud_cd1.json) |
+|---:|---:|---:|---:|---:|---:|
+| 1 | 12 | 1,37 | 1,90 | 4,39 | 50,59 |
+| 4 | 12 | 4,92 | 4,28 | 4,87 | 54,28 |
+| 5 | 30 | 5,75 | 4,46 | 6,96 | 52,69 |
+| 10 | 50 | 15,11 | 9,37 | 12,72 | 414,81 |
 
-Consulta la [guía de publicación](docs/publicacion.md) y la [arquitectura híbrida, costos y rollback](docs/operacion.md). Quedan por adjuntar el enlace de Actions, la revisión y el digest del registro, la URL privada, los resultados autenticados y el costo estimado para la región elegida. No se incluyen modelos, claves, archivos ZIP ni bases de MLflow.
+Cada entorno completó 104 solicitudes sin errores. En Cloud Run, con diez trabajadores, el percentil 95 fue 112,56 ms y el máximo llegó a 9.640,50 ms. La media refleja el efecto de las respuestas lentas. La muestra es exploratoria y no permite atribuir el pico a una causa específica.
+
+El JSON de Cloud Run es una transcripción del registro de GitHub Actions del primer CD, anterior a IAP. Los JSON locales corresponden a una ejecución posterior a la guardada en el notebook. Las mediciones incluyen el tiempo observado por el cliente en cada entorno.

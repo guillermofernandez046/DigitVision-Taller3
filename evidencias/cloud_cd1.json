@@ -1,0 +1,57 @@
+{
+  "mode": "cloud",
+  "url": "https://digitvision-lk5bbwveba-uc.a.run.app",
+  "python_client": "3.11.18",
+  "unauthorized": 403,
+  "health": {
+    "status": "ok",
+    "model_version": "1"
+  },
+  "prediction": {
+    "predicted_digit": 7,
+    "model_version": "1"
+  },
+  "invalid": 422,
+  "benchmark": [
+    {
+      "n": 12,
+      "workers": 1,
+      "errors": 0,
+      "mean_ms": 50.59,
+      "min_ms": 48.15,
+      "max_ms": 53.53,
+      "p95_ms": 53.53,
+      "req_s": 19.74
+    },
+    {
+      "n": 12,
+      "workers": 4,
+      "errors": 0,
+      "mean_ms": 54.28,
+      "min_ms": 31.26,
+      "max_ms": 89.15,
+      "p95_ms": 89.15,
+      "req_s": 66.79
+    },
+    {
+      "n": 30,
+      "workers": 5,
+      "errors": 0,
+      "mean_ms": 52.69,
+      "min_ms": 34.03,
+      "max_ms": 81.21,
+      "p95_ms": 67.86,
+      "req_s": 87.37
+    },
+    {
+      "n": 50,
+      "workers": 10,
+      "errors": 0,
+      "mean_ms": 414.81,
+      "min_ms": 31.62,
+      "max_ms": 9640.5,
+      "p95_ms": 112.56,
+      "req_s": 5.11
+    }
+  ]
+}

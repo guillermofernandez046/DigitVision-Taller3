@@ -10,4 +10,4 @@ Alpaydin y Kaynak (1998), [Optical Recognition of Handwritten Digits](https://do
 
 Introduce un único dígito centrado sobre fondo oscuro con trazos claros en una cuadrícula de 8 × 8. El modelo siempre elige una clase incluso ante ruido o imágenes vacías. No produce probabilidades calibradas. La posición, el grosor y el estilo de escritura pueden cambiar el resultado. No se evaluó equidad por grupos ni rendimiento en fotografías o documentos completos.
 
-Utiliza el servicio en local con ejemplos sin datos personales. No automatices decisiones de identidad, pagos o calificaciones. Revisa manualmente las lecturas y evalúa nuevas muestras antes de cambiar de dominio. Carga únicamente modelos de procedencia autorizada y compara sus huellas con una referencia confiable.
+Utiliza ejemplos sin datos personales tanto en el entorno local como en el panel privado de Cloud Run. No automatices decisiones de identidad, pagos o calificaciones. Revisa manualmente las lecturas y evalúa nuevas muestras antes de cambiar de dominio. Carga únicamente modelos de procedencia autorizada y compara sus huellas con una referencia confiable.

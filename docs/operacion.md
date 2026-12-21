@@ -1,49 +1,64 @@
-# DigitVision · Taller 3
-Clasificación de dígitos manuscritos con el SVM del Taller 2. La fase local funciona sin cuenta de Google. La fase cloud queda pendiente.
+# Operación de DigitVision
 
-## Reproducción local
-Tras restaurar el paquete privado según el README, abre una terminal en esta carpeta. En el Mac original se usó Anaconda con Python 3.12.2. Para un entorno nuevo se propone Python 3.11 como en Docker, aún sin validar en limpio.
+[Guía de evaluación](../README.md) · [Historial de despliegues](publicacion.md)
 
-```bash
-python3.11 -m venv .venv
-source .venv/bin/activate
-python -m pip install -r requirements-test.txt
-python scripts/release.py
-python -m pytest tests -q
-python -m scripts.check asgi
-```
+## Arquitectura desplegada
 
-El notebook usa además Jupyter, pandas y matplotlib. Selecciona el kernel de Anaconda del Taller 2 y ejecuta las celdas en orden. Para probar HTTP temporal ejecuta `python -m scripts.check`. Con Docker Desktop activo usa `bash scripts/docker_local.sh` y deja libre el puerto 8003. Ambos métodos cierran su servidor al terminar. Para explorar la API usa `python -m uvicorn app.main:app --port 8003` y abre http://127.0.0.1:8003/docs.
-
-## Linaje y recuperación
-Consulta MODEL_CARD.md, release/manifest.json y evidencias/release.json. El ZIP determinista incluye modelo, manifiesto, ejemplo y dependencias. El hash del modelo y las dependencias se contrastan con el manifiesto. Conserva el SHA del ZIP en un canal confiable independiente. Solo carga modelos de origen conocido. En un clon sin release, descarga primero el ZIP privado y restaura antes de ejecutar los comandos anteriores.
-
-```bash
-gcloud storage cp "gs://$RELEASE_BUCKET/releases/$BUNDLE_SHA256.zip" release-bundle.zip
-python scripts/release.py "$BUNDLE_SHA256" .
-```
-
-## Arquitectura híbrida prevista
 ```mermaid
 flowchart TD
- A["Mac · MLflow y DigitVision"] --> B["ZIP verificado"]
- B --> C["Cloud Storage privado"]
- A --> D["GitHub · código y tests"]
- D --> E["Actions CI · contrato"]
- E -->|Aprobación manual| F["Actions CD · WIF"]
- C --> F
- F --> G["Artifact Registry · digest"]
- G --> H["Cloud Run privado"]
- H --> I["Smoke tests y carga"]
- J["Docente · IAM"] --> H
+    M[Modelo registrado en MLflow] --> Z[ZIP con manifiesto y SHA-256]
+    Z --> B[Cloud Storage privado]
+    G[GitHub] --> C[CI de contrato]
+    G -->|Inicio manual en main| D[CD con identidad federada]
+    B --> D
+    D --> A[Artifact Registry]
+    A -->|Imagen por digest| R[Cloud Run]
+    U[Navegador del evaluador] --> I[Google OAuth e IAP]
+    I --> R
+    R --> F[FastAPI y panel interactivo]
 ```
 
-## Operación futura en la nube
-1. Crear bucket privado con acceso público bloqueado y repositorio Docker mlops. Publicar una sola vez con `gcloud storage cp --no-clobber release-bundle.zip "gs://$RELEASE_BUCKET/releases/$BUNDLE_SHA256.zip"`. Verificar el objeto descargado contra el SHA aprobado.
-2. Publicar solo código y evidencias revisadas desde esta raíz. Excluir release, ZIP, credenciales y tracking. CI comprueba el contrato sin modelo. Exigir CI satisfactorio en main y revisión del entorno production antes de autorizar CD manual.
-3. Restringir WIF al repositorio, rama main y entorno production. Configurar GCP_PROJECT, GCP_REGION, RELEASE_BUCKET, BUNDLE_SHA256, WIF_PROVIDER, DEPLOY_SA y RUNTIME_SA en GitHub. La identidad federada debe poder asumir la cuenta de despliegue. Limitar lectura al bucket, escritura al registro, despliegue al servicio y uso a la cuenta de ejecución. Preconfigurar IAM del servicio privado, autorización de invocación y emisión de tokens de identidad para los tests. La cuenta de ejecución no requiere acceso al bucket. Verificar permisos efectivos antes de desplegar.
-4. Ejecutar CD desde Actions y comprobar digest, revisión, URL, rechazo anónimo, salud, versión, dígito 7 y error 422. Conceder al correo Google del docente únicamente roles/run.invoker sobre digitvision. Compartir la URL y solicitar que use su propia sesión de gcloud con un token de identidad. Nunca compartir tokens.
-5. Si falla la revisión, identificar la última revisión sana con `gcloud run revisions list --service digitvision --region "$GCP_REGION"`. Ejecutar `gcloud run services update-traffic digitvision --region "$GCP_REGION" --to-revisions "$REVISION_SANA=100"` y repetir los smoke tests. En el primer despliegue sin revisión previa, corregir y desplegar un digest verificado. Tras un rollback verificar el reparto de tráfico antes de probar la próxima versión.
+El contenedor incluye el modelo validado y los archivos del panel. La cuenta de ejecución no necesita descargar el ZIP. La revisión observada usa 1 CPU, 1 GiB, puerto 8000, concurrencia 8 y máximo 3 instancias por revisión. El mínimo del servicio es 0.
 
-## Rendimiento y costos
-Los resultados ASGI miden el proceso local, sin red ni arranque en frío. Cada escenario usa un cliente compartido, concurrencia fija y p95 por rango más cercano. Las muestras pequeñas son exploratorias. Repetir en Cloud Run y registrar por separado el arranque en frío. Concurrencia prevista de 8 por instancia, mínimo 0 y máximo 3. La ejecución local no crea consumo en GCP. Para estimar el costo mensual sumar cómputo y memoria facturables, solicitudes, almacenamiento de ZIP e imágenes, logs y transferencia según región y tarifas vigentes. Configurar alertas, revisar consumo y retirar recursos tras la evaluación. Las alertas no limitan por sí solas el gasto.
+## Acceso del evaluador
+
+El responsable confirma la cuenta de Google del docente por un canal privado. Si la aplicación OAuth externa sigue en modo de prueba, incluye esa cuenta en Google Auth Platform → Público → Usuarios de prueba. Después concede el rol de acceso de IAP únicamente sobre el servicio. Desde Cloud Shell, con el proyecto del taller seleccionado, puede usar el siguiente bloque.
+
+```bash
+read -r -p "Correo de Google autorizado: " DOCENTE
+if [[ "$DOCENTE" == *@* ]]; then
+  gcloud iap web add-iam-policy-binding \
+    --project=project-8c9dfe7c-6c8b-47ff-aa7 \
+    --resource-type=cloud-run --region=us-central1 --service=digitvision \
+    --member="user:$DOCENTE" --role=roles/iap.httpsResourceAccessor
+fi
+```
+
+El docente abre el [panel](https://digitvision-1038859435617.us-central1.run.app/) con esa cuenta. El agente de IAP invoca Cloud Run. Para el acceso web del docente basta la autorización de IAP y la admisión en OAuth cuando corresponda. Conserva privadas las políticas con direcciones personales.
+
+Si el navegador abre otra cuenta, [reinicia la sesión de IAP](https://digitvision-1038859435617.us-central1.run.app/?gcp-iap-mode=CLEAR_LOGIN_COOKIE). Si aparece el error 11, revisa que el cliente, el secreto vigente y la URI de retorno correspondan al mismo cliente OAuth. Al cerrar la evaluación, retira los permisos temporales de IAP y revisa por separado las concesiones directas de Cloud Run y la lista de usuarios de prueba.
+
+## Pruebas automatizadas con IAP
+
+Los resultados del primer CD corresponden a Cloud Run con IAM. Después de activar IAP, una visita anónima desde el navegador puede devolver HTTP 302 hacia Google. El inicio de sesión se comprobó con una cuenta externa. La ejecución automática posterior al cambio de autenticación sigue sin validarse.
+
+Antes de lanzar un nuevo CD, adapta el token del [workflow](../.github/workflows/deploy.yml) a la audiencia del cliente OAuth de IAP y concede a la cuenta de despliegue acceso IAP sobre el servicio. Actualmente usa la URL de Cloud Run como audiencia. [Google documenta los requisitos para clientes programáticos](https://docs.cloud.google.com/run/docs/securing/identity-aware-proxy-cloud-run).
+
+El [verificador](../scripts/check.py) actual exige 401 o 403 para una petición anónima. Si IAP redirige, valida el destino de autenticación y comprueba que no se entregue contenido protegido. Mantén las comprobaciones autenticadas de salud, versión, predicción y entrada inválida. Registra la prueba en una ejecución nueva sin reemplazar las mediciones históricas.
+
+## Recuperación y costos
+
+Si falla una revisión, identifica una anterior que haya superado las pruebas. En Cloud Shell, revisa la lista y sustituye el valor de la variable por el nombre de la revisión sana antes de cambiar el tráfico.
+
+```bash
+gcloud run revisions list --service=digitvision --region=us-central1
+read -r -p "Revisión verificada: " REVISION_SANA
+if [[ "$REVISION_SANA" == digitvision-* ]]; then
+  gcloud run services update-traffic digitvision --region=us-central1 \
+    --to-revisions="$REVISION_SANA=100"
+fi
+```
+
+Confirma el reparto de tráfico y vuelve a probar el acceso, la salud y la predicción. El cambio de tráfico conserva las políticas de acceso del servicio. Un fallo de OAuth requiere revisar la configuración de identidad por separado.
+
+Para evaluar costos, filtra Facturación → Informes por proyecto y período. Revisa Cloud Run, Artifact Registry, Cloud Storage, registros y transferencia. No se dispone de un reporte de facturación para atribuir un importe a estas ejecuciones. El mínimo de cero instancias permite reducir cómputo en reposo, pero los artefactos siguen almacenados.

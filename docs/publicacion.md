@@ -1,54 +1,53 @@
-# Publicación por HTTPS y preparación de Google Cloud
+# Publicación de DigitVision
 
-## GitHub desde el Mac
+[Volver al README](../README.md) · [Operación y recuperación](operacion.md)
 
-Desde la raíz, revisa el commit y comprueba qué cuenta tiene sesión activa. Si falta la sesión usa `gh auth login --hostname github.com --git-protocol https --web`. El ejemplo crea un repositorio nuevo privado. Si el nombre ya existe, elige otro antes de crear el remoto.
+## Qué se publicó
 
-```bash
-git status --short
-git log -1 --stat
-gh auth status
-gh auth setup-git
-GH_HOST=github.com gh repo create DigitVision-Taller3 --private
-owner=$(gh api user --jq .login)
-git remote add origin "https://github.com/$owner/DigitVision-Taller3.git"
-git push -u origin main
-gh run list --workflow ci.yml
+El repositorio público contiene código, notebooks y resultados. El modelo y su paquete de distribución permanecen en almacenamiento privado. El panel y la API comparten el servicio `digitvision` en Cloud Run, región `us-central1`.
+
+| Hito | Evidencia |
+|---|---|
+| Primer contrato en CI | [7020fae](https://github.com/guillermofernandez046/DigitVision-Taller3/commit/7020fae) · ocho pruebas de esquema aprobadas |
+| Mediciones locales actualizadas | [9b1badb](https://github.com/guillermofernandez046/DigitVision-Taller3/commit/9b1badb) · ASGI, HTTP y Docker |
+| Primer CD privado | [7198dda](https://github.com/guillermofernandez046/DigitVision-Taller3/commit/7198dda) · ejecución manual satisfactoria en 2 min 17 s |
+| Segundo CD con panel web | [0be4ca5](https://github.com/guillermofernandez046/DigitVision-Taller3/commit/0be4ca5) · revisión activa observada `digitvision-00002-6m8` |
+| Acceso por navegador | Tras activar IAP y actualizar OAuth, el autor confirmó el ingreso de una cuenta externa de prueba. Cada evaluador requiere autorización individual. |
+
+### Imagen de la segunda revisión
+
+Referencia observada en la salida de Cloud Run con el 100 % del tráfico dirigido a la última revisión. El digest identifica la imagen completa. La huella del ZIP y la del modelo se registran por separado en [release.json](../evidencias/release.json).
+
+```text
+us-central1-docker.pkg.dev/project-8c9dfe7c-6c8b-47ff-aa7/mlops/digitvision@sha256:a3b185389e1472e760da4876feaa9cc672698f8da3efcf9454566b984cdc1f2d
 ```
 
-En GitHub abre Actions → Contrato DigitVision. Guarda el enlace a la ejecución y descarga el artefacto contrato. Si el repositorio sigue privado invita al docente como colaborador. El permiso para invocar la API se gestiona aparte.
-
-## Google Cloud desde el navegador
-
-1. Selecciona el proyecto en [Google Cloud](https://console.cloud.google.com/), revisa facturación y presupuesto. Abre Cloud Shell. No se requiere instalar herramientas de Google ni crear claves SSH en el Mac.
-2. Define el ID real, una región y un nombre de bucket único. Comprueba el proyecto antes de habilitar servicios que pueden generar costos.
+Para cotejar la imagen con el servicio desde Cloud Shell, selecciona el proyecto del taller y ejecuta esta consulta de solo lectura.
 
 ```bash
-export PROJECT="REEMPLAZAR_ID"
-export REGION="us-central1"
-export RELEASE_BUCKET="$PROJECT-digitvision-releases"
-gcloud config set project "$PROJECT"
-gcloud config get-value project
-gcloud services enable run.googleapis.com artifactregistry.googleapis.com storage.googleapis.com iam.googleapis.com iamcredentials.googleapis.com sts.googleapis.com
-gcloud storage buckets create "gs://$RELEASE_BUCKET" --location="$REGION" --uniform-bucket-level-access --public-access-prevention
-gcloud artifacts repositories create mlops --repository-format=docker --location="$REGION"
+gcloud run services describe digitvision --region=us-central1
 ```
 
-3. Sube release-bundle.zip a Cloud Shell mediante el menú de carga. Ejecuta en la carpeta que contiene el ZIP y verifica la huella antes de publicar.
+## Flujo de publicación
 
-```bash
-export BUNDLE_SHA256=fb405343043140e1bc5c8f3009f43747f72e9589c78eece197bbb70a0ff226d8
-echo "$BUNDLE_SHA256  release-bundle.zip" | sha256sum -c - &&
-gcloud storage cp --no-clobber release-bundle.zip "gs://$RELEASE_BUCKET/releases/$BUNDLE_SHA256.zip"
-```
+1. El [notebook del Taller 3](../DigitVision_Semana3_MLOps.ipynb) y [release.py](../scripts/release.py) preparan un ZIP reproducible con el modelo, manifiesto, ejemplo de entrada y dependencias. El objeto privado sigue el patrón `gs://$RELEASE_BUCKET/releases/$BUNDLE_SHA256.zip`.
+2. La [integración continua](../.github/workflows/ci.yml) ejecuta las pruebas de contrato en cada push o pull request. En [Contrato DigitVision](https://github.com/guillermofernandez046/DigitVision-Taller3/actions/workflows/ci.yml) se puede descargar el artefacto `contrato` mientras esté disponible.
+3. Tras revisar CI, el responsable inicia [CD privado DigitVision](https://github.com/guillermofernandez046/DigitVision-Taller3/actions/workflows/deploy.yml) manualmente desde `main`. El [workflow](../.github/workflows/deploy.yml) usa el entorno `production` y federación de identidad de GitHub con Google Cloud.
+4. CD comprueba el SHA-256 aprobado antes de restaurar el ZIP, contrasta el manifiesto y las dependencias, ejecuta pytest, construye la imagen y la publica en Artifact Registry. Despliega por digest y comprueba el servicio.
+5. En el resumen de cada ejecución, `evidencias-cd` reúne los archivos generados, entre ellos `imagen.txt`, `revision.txt`, `tests.xml` y, cuando se completa la prueba remota, `cloud.json`. Verifica que los archivos correspondan al mismo commit y ejecución.
 
-4. Sigue la [configuración de identidad federada de GitHub](https://docs.cloud.google.com/iam/docs/workload-identity-federation-with-deployment-pipelines). Crea cuentas distintas para despliegue y ejecución. Restringe el proveedor OIDC por propietario, repositorio, rama y entorno. Asocia la identidad autorizada a la cuenta de despliegue mediante Workload Identity User. Revisa permisos y variables en [operación](operacion.md). El archivo deploy.yml requiere el nombre completo del proveedor en WIF_PROVIDER y los correos de ambas cuentas. Verifica la capacidad de emitir el token de invocación antes de lanzar CD.
-5. En GitHub configura Settings → Environments → production y limita el despliegue a main. Tras aprobar CI ejecuta Actions → CD privado DigitVision → Run workflow. Conserva el enlace, el digest y la revisión. Si la primera validación falla por permisos, revisa los registros y la autorización de invocación sobre el servicio creado.
-6. Con el correo confirmado del docente, en Cloud Run → digitvision → Permisos concede Cloud Run Invoker únicamente a ese usuario. Comparte la URL por un canal autorizado. El docente puede ejecutar desde su Cloud Shell con su cuenta y la URL recibida
+## Variables de GitHub Actions
 
-```bash
-URL="REEMPLAZAR_URL"
-curl -fsS -H "Authorization: Bearer $(gcloud auth print-identity-token)" "$URL/health"
-```
+En Settings → Secrets and variables → Actions → Variables se configuraron estos nombres. Los secretos OAuth y los tokens de sesión no se incluyen en el repositorio.
 
-No publiques tokens, capturas de credenciales ni el ZIP. Verifica el rechazo de accesos anónimos. Documenta los costos del período y revisa los recursos al cerrar la evaluación.
+| Variable | Uso |
+|---|---|
+| `GCP_PROJECT` | Proyecto que aloja la imagen y Cloud Run |
+| `GCP_REGION` | Región del servicio y del repositorio Docker |
+| `RELEASE_BUCKET` | Nombre del bucket sin prefijo ni ruta |
+| `BUNDLE_SHA256` | Huella aprobada del ZIP, sin extensión |
+| `WIF_PROVIDER` | Nombre completo del proveedor de Workload Identity Federation |
+| `DEPLOY_SA` | Cuenta que recupera el paquete, publica y despliega |
+| `RUNTIME_SA` | Identidad de ejecución del contenedor |
+
+**Antes de repetir el CD**, revisa la [autenticación de las pruebas tras activar IAP](operacion.md#pruebas-automatizadas-con-iap). Los dos despliegues registrados preceden a ese cambio.
