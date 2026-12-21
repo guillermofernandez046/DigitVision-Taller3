@@ -2,17 +2,11 @@
 
 Guillermo Fernández · MMIA 6024 · Talleres 1 a 3
 
-**[Abrir el dashboard de DigitVision](https://digitvision-1038859435617.us-central1.run.app/)** · [Swagger](https://digitvision-1038859435617.us-central1.run.app/docs) · [Estado del servicio](https://digitvision-1038859435617.us-central1.run.app/health) · [GitHub Actions](https://github.com/guillermofernandez046/DigitVision-Taller3/actions)
+**[Probar DigitVision en el navegador](https://digitvision-1038859435617.us-central1.run.app/)**
 
-## Prueba para el docente
+Dibuja un número del 0 al 9 o elige una muestra y pulsa **Reconocer** para ver qué dígito identifica el modelo.
 
-1. Abre el dashboard desde el navegador e inicia sesión con la **cuenta de Google autorizada**. No necesitas instalar software ni crear un proyecto en Google Cloud.
-2. Pulsa **Restaurar el 7** y luego **Reconocer**. Para el ejemplo de referencia se espera el dígito **7** y la versión **1** del modelo.
-3. Cambia de dígito, prueba las variantes A, B y C o pulsa **Limpiar** para dibujar. El panel muestra el tiempo de respuesta y compara la predicción con la etiqueta de las muestras.
-
-Si se abre otra cuenta, [cambia de sesión en IAP](https://digitvision-1038859435617.us-central1.run.app/?gcp-iap-mode=CLEAR_LOGIN_COOKIE) o usa una ventana privada. Si el acceso sigue denegado, confirma por privado con el autor el correo autorizado. El acceso con una cuenta externa de prueba se verificó tras configurar IAP.
-
-En Swagger, ejecuta `GET /health` para comprobar el estado y la versión. En `POST /predict`, usa el campo `original` de [las muestras](app/web/examples.json) como valor de `pixels`. El servicio espera 64 enteros de 0 a 16 en orden por filas. Enviar `{"pixels":[1,2,3]}` debe devolver HTTP 422.
+El acceso requiere una cuenta de Google autorizada. [Cambiar de cuenta](https://digitvision-1038859435617.us-central1.run.app/?gcp-iap-mode=CLEAR_LOGIN_COOKIE)
 
 ## Modelo y trazabilidad
 
@@ -25,6 +19,12 @@ DigitVision clasifica imágenes de 8 × 8 píxeles en diez clases. El modelo SVM
 | 1 · Experimentación | [Entrenamiento y MLflow](historial/DigitVision.ipynb) | [Comparación de nueve candidatos](historial/exports/model_comparison.csv) y [matriz de confusión](historial/evidence/matriz_prueba.png) |
 | 2 · Servicio | [Registro y API](historial/semana2/DigitVision_Semana2_MLOps.ipynb) y [dashboard](historial/semana2/DigitVision_Dashboard.ipynb) | [Datos](historial/semana2/datos.json), [pruebas](historial/semana2/evidencias/) y [ficha](MODEL_CARD.md) |
 | 3 · Automatización | [Empaquetado y carga](DigitVision_Semana3_MLOps.ipynb) | [Manifiesto](docs/manifest.json), [SHA-256 y run](evidencias/release.json), [pytest](evidencias/pytest.txt), [CI](.github/workflows/ci.yml) y [CD](.github/workflows/deploy.yml) |
+
+## API
+
+[Swagger](https://digitvision-1038859435617.us-central1.run.app/docs) · [Estado del servicio](https://digitvision-1038859435617.us-central1.run.app/health) · [GitHub Actions](https://github.com/guillermofernandez046/DigitVision-Taller3/actions)
+
+En Swagger, ejecuta `GET /health` para comprobar el estado y la versión. En `POST /predict`, usa el campo `original` de [las muestras](app/web/examples.json) como valor de `pixels`. El servicio espera 64 enteros de 0 a 16 en orden por filas. Enviar `{"pixels":[1,2,3]}` debe devolver HTTP 422.
 
 ## Ejecución local
 
